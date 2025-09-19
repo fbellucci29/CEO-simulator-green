@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Mission - CEO Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .game-container {
+            padding: 30px;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-screen h2 {
+            color: #1e293b;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen p {
+            color: #6b7280;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .objectives {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .objectives h3 {
+            color: #065f46;
+            margin-bottom: 15px;
+        }
+
+        .objectives ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .objectives li {
+            color: #374151;
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .objectives li::before {
+            content: "🎯";
+            position: absolute;
+            left: 0;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 15px;
+        }
+
+        .metric {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .metric-target {
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        /* Scenario Card */
+        .scenario-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .scenario-title {
+            color: #1e293b;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .scenario-description {
+            color: #374151;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .choices {
+            display: grid;
+            gap: 15px;
+        }
+
+        .choice {
+            background: #f8fafc;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .choice:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .choice-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .choice-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .choice-title {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .choice-description {
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+
+        .choice-impacts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .impact {
+            background: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .impact.positive {
+            color: #065f46;
+            background: #d1fae5;
+        }
+
+        .impact.negative {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+
+        .impact.neutral {
+            color: #374151;
+            background: #f3f4f6;
+        }
+
+        /* Progress Bars */
+        .progress-section {
+            margin: 30px 0;
+        }
+
+        .progress-item {
+            margin-bottom: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: all 0.6s ease;
+        }
+
+        /* Final Results */
+        .results-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .results-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .ceo-score {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .ceo-level {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .final-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .final-metric {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .choice-impacts {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Choose Your Mission</h1>
+            <p>CEO Sustainability Challenge</p>
+        </div>
+
+        <div class="game-container">
+            <!-- Welcome Screen -->
+            <div id="welcome-screen" class="welcome-screen">
+                <h2>Benvenuto, nuovo CEO di TechCorp!</h2>
+                <p>Sei appena stato nominato CEO di una grande azienda ICT con 5000 dipendenti e un fatturato di €500 milioni.</p>
+                <p>Il Consiglio di Amministrazione ti ha dato una missione chiara:</p>
+                
+                <div class="objectives">
+                    <h3>🎯 I tuoi obiettivi (3 anni):</h3>
+                    <ul>
+                        <li>Ridurre le emissioni CO₂ del 50%</li>
+                        <li>Aumentare i profitti del 20%</li>
+                        <li>Mantenere la soddisfazione dipendenti >85%</li>
+                        <li>Migliorare il rating ESG aziendale</li>
+                    </ul>
+                </div>
+                
+                <p>Hai un budget di <strong>€10 milioni</strong> per investimenti sostenibili.</p>
+                <p>Ogni decisione che prenderai avrà conseguenze immediate sui risultati aziendali!</p>
+                
+                <button class="start-btn" onclick="startGame()">🚀 Inizia la Missione</button>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="game-screen" class="hidden">
+                <!-- Dashboard -->
+                <div class="dashboard">
+                    <div class="metric">
+                        <div class="metric-label">💰 Budget Rimanente</div>
+                        <div class="metric-value" id="budget" style="color: #3b82f6;">€10.0M</div>
+                        <div class="metric-target">Budget iniziale: €10M</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">🌍 Riduzione CO₂</div>
+                        <div class="metric-value" id="co2-reduction" style="color: #ef4444;">0%</div>
+                        <div class="metric-target">Obiettivo: -50%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">📈 Crescita Profitti</div>
+                        <div class="metric-value" id="profit-growth" style="color: #10b981;">0%</div>
+                        <div class="metric-target">Obiettivo: +20%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">😊 Soddisfazione Staff</div>
+                        <div class="metric-value" id="staff-satisfaction" style="color: #f59e0b;">75%</div>
+                        <div class="metric-target">Obiettivo: >85%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">⭐ Rating ESG</div>
+                        <div class="metric-value" id="esg-rating" style="color: #8b5cf6;">40/100</div>
+                        <div class="metric-target">Target: >80</div>
+                    </div>
+                </div>
+
+                <!-- Progress Bars -->
+                <div class="progress-section">
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>🎯 Progresso Obiettivi</span>
+                            <span id="scenario-counter">Scenario 1/6</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="scenario-progress" style="width: 17%; background: #3b82f6;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scenario Card -->
+                <div class="scenario-card">
+                    <div class="scenario-title" id="scenario-title">🏢 Crisis Data Center</div>
+                    <div class="scenario-description" id="scenario-description">
+                        Il tuo data center principale consuma il 60% dell'energia aziendale e le bollette sono schizzate alle stelle. 
+                        I media locali hanno iniziato a criticare l'impatto ambientale della tua azienda. 
+                        Cosa decidi di fare?
+                    </div>
+                    <div class="choices" id="choices">
+                        <!-- Choices will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="results-screen hidden">
+                <div class="results-title">🏆 Missione Completata!</div>
+                <div class="ceo-score" id="final-score" style="color: #10b981;">8.5/10</div>
+                <div class="ceo-level" id="ceo-level" style="color: #059669;">Green Leader</div>
+                
+                <div class="final-metrics">
+                    <div class="final-metric">
+                        <div style="font-size: 1.2rem; margin-bottom: 10px;">🌍 Emissioni CO₂</div>
+                        <div id="final-co2" style="font-size: 1.5rem; font-weight: bold;">-52%</div>
+                        <div style="color: #10b981;">✅ Obiettivo raggiunto!</div>
+                    </div>
+                    <div class="final-metric">
+                        <div style="font-size: 1.2rem; margin-bottom: 10px;">📈 Profitti</div>
+                        <div id="final-profit" style="font-size: 1.5rem; font-weight: bold;">+12%</div>
+                        <div style="color: #ef4444;">❌ Sotto obiettivo</div>
+                    </div>
+                    <div class="final-metric">
+                        <div style="font-size: 1.2rem; margin-bottom: 10px;">😊 Staff</div>
+                        <div id="final-staff" style="font-size: 1.5rem; font-weight: bold;">88%</div>
+                        <div style="color: #10b981;">✅ Obiettivo raggiunto!</div>
+                    </div>
+                    <div class="final-metric">
+                        <div style="font-size: 1.2rem; margin-bottom: 10px;">⭐ ESG Rating</div>
+                        <div id="final-esg" style="font-size: 1.5rem; font-weight: bold;">85/100</div>
+                        <div style="color: #10b981;">✅ Eccellente!</div>
+                    </div>
+                </div>
+                
+                <button class="restart-btn" onclick="restartGame()">🔄 Riprova la Missione</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            budget: 10.0,
+            co2Reduction: 0,
+            profitGrowth: 0,
+            staffSatisfaction: 75,
+            esgRating: 40,
+            currentScenario: 0,
+            decisions: []
+        };
+
+        // Scenarios Database
+        const scenarios = [
+            {
+                title: "🏢 Crisis Data Center",
+                description: "Il tuo data center principale consuma il 60% dell'energia aziendale e le bollette sono schizzate alle stelle. I media locali hanno iniziato a criticare l'impatto ambientale della tua azienda. Cosa decidi di fare?",
+                choices: [
+                    {
+                        icon: "💰",
+                        title: "Investimento Green Totale",
+                        description: "Sostituire tutti i server con tecnologia green e implementare sistema di raffreddamento AI",
+                        cost: 3.0,
+                        impacts: {
+                            co2Reduction: 25,
+                            profitGrowth: -2,
+                            staffSatisfaction: 5,
+                            esgRating: 20
+                        }
+                    },
+                    {
+                        icon: "⚡",
+                        title: "Ottimizzazione Graduale",
+                        description: "Ottimizzare l'infrastruttura esistente e implementare misure di efficienza energetica",
+                        cost: 0.8,
+                        impacts: {
+                            co2Reduction: 10,
+                            profitGrowth: 3,
+                            staffSatisfaction: 2,
+                            esgRating: 8
+                        }
+                    },
+                    {
+                        icon: "☁️",
+                        title: "Migrazione Cloud",
+                        description: "Spostare tutto nel cloud e chiudere il data center interno",
+                        cost: 1.2,
+                        impacts: {
+                            co2Reduction: 30,
+                            profitGrowth: 8,
+                            staffSatisfaction: -10,
+                            esgRating: 15
+                        }
+                    }
+                ]
+            },
+            {
+                title: "🌱 Green Procurement Challenge",
+                description: "La tua supply chain non è sostenibile. Il 70% dei fornitori non ha certificazioni ambientali e questo sta danneggiando la reputazione aziendale. I clienti enterprise stanno iniziando a fare domande scomode.",
+                choices: [
+                    {
+                        icon: "🔄",
+                        title: "Rivoluzione Fornitori",
+                        description: "Cambiare tutti i fornitori con alternative certificate ESG entro 6 mesi",
+                        cost: 2.5,
+                        impacts: {
+                            co2Reduction: 15,
+                            profitGrowth: -5,
+                            staffSatisfaction: 8,
+                            esgRating: 25
+                        }
+                    },
+                    {
+                        icon: "📝",
+                        title: "Transizione Graduale",
+                        description: "Implementare contratti green e sostenere i fornitori attuali nella transizione",
+                        cost: 1.0,
+                        impacts: {
+                            co2Reduction: 8,
+                            profitGrowth: 2,
+                            staffSatisfaction: 3,
+                            esgRating: 12
+                        }
+                    },
+                    {
+                        icon: "⏳",
+                        title: "Status Quo",
+                        description: "Mantenere i fornitori attuali e implementare solo audit ambientali",
+                        cost: 0.2,
+                        impacts: {
+                            co2Reduction: 2,
+                            profitGrowth: 5,
+                            staffSatisfaction: -3,
+                            esgRating: -5
+                        }
+                    }
+                ]
+            },
+            {
+                title: "🚗 Flotta Aziendale Green",
+                description: "La tua flotta di 500 veicoli aziendali produce il 20% delle emissioni totali. I dipendenti chiedono opzioni più sostenibili per gli spostamenti di lavoro. Inoltre, molte città stanno introducendo zone a emissioni zero.",
+                choices: [
+                    {
+                        icon: "🔋",
+                        title: "Full Electric",
+                        description: "Sostituire tutta la flotta con veicoli elettrici e installare stazioni di ricarica",
+                        cost: 2.8,
+                        impacts: {
+                            co2Reduction: 20,
+                            profitGrowth: -3,
+                            staffSatisfaction: 12,
+                            esgRating: 18
+                        }
+                    },
+                    {
+                        icon: "🌿",
+                        title: "Ibrida + Smart Mobility",
+                        description: "Flotta ibrida + car sharing + incentivi trasporto pubblico",
+                        cost: 1.5,
+                        impacts: {
+                            co2Reduction: 12,
+                            profitGrowth: 1,
+                            staffSatisfaction: 8,
+                            esgRating: 10
+                        }
+                    },
+                    {
+                        icon: "💼",
+                        title: "Remote First",
+                        description: "Ridurre la flotta del 60% e promuovere smart working",
+                        cost: 0.3,
+                        impacts: {
+                            co2Reduction: 15,
+                            profitGrowth: 7,
+                            staffSatisfaction: 15,
+                            esgRating: 8
+                        }
+                    }
+                ]
+            },
+            {
+                title: "♻️ Economia Circolare",
+                description: "La tua azienda produce 500 tonnellate di rifiuti elettronici all'anno. Una nuova normativa EU richiede il 80% di riciclo entro 2 anni. Come ti organizzi?",
+                choices: [
+                    {
+                        icon: "🏭",
+                        title: "Impianto Interno",
+                        description: "Costruire un impianto di riciclo RAEE interno e diventare carbon neutral",
+                        cost: 4.0,
+                        impacts: {
+                            co2Reduction: 18,
+                            profitGrowth: 5,
+                            staffSatisfaction: 6,
+                            esgRating: 30
+                        }
+                    },
+                    {
+                        icon: "🤝",
+                        title: "Partnership Strategica",
+                        description: "Alleanza con aziende specializzate nel riciclo e economia circolare",
+                        cost: 1.2,
+                        impacts: {
+                            co2Reduction: 12,
+                            profitGrowth: 8,
+                            staffSatisfaction: 4,
+                            esgRating: 15
+                        }
+                    },
+                    {
+                        icon: "📦",
+                        title: "Design for Recycling",
+                        description: "Riprogettare i prodotti per facilitare il riciclo e ridurre gli sprechi",
+                        cost: 1.8,
+                        impacts: {
+                            co2Reduction: 10,
+                            profitGrowth: 12,
+                            staffSatisfaction: 8,
+                            esgRating: 20
+                        }
+                    }
+                ]
+            },
+            {
+                title: "👥 Green Culture",
+                description: "I dipendenti non sono coinvolti nelle iniziative sostenibili. Il 60% non conosce gli obiettivi ESG aziendali. Come crei una cultura green?",
+                choices: [
+                    {
+                        icon: "🎓",
+                        title: "Academy Sostenibilità",
+                        description: "Creare una academy interna con corsi, certificazioni e incentivi green",
+                        cost: 0.8,
+                        impacts: {
+                            co2Reduction: 5,
+                            profitGrowth: 3,
+                            staffSatisfaction: 18,
+                            esgRating: 12
+                        }
+                    },
+                    {
+                        icon: "🏆",
+                        title: "Gamification Green",
+                        description: "App aziendale con challenge sostenibili, premi e classifiche",
+                        cost: 0.5,
+                        impacts: {
+                            co2Reduction: 8,
+                            profitGrowth: 2,
+                            staffSatisfaction: 15,
+                            esgRating: 8
+                        }
+                    },
+                    {
+                        icon: "💚",
+                        title: "Green Benefits",
+                        description: "Benefit sostenibili: bici elettriche, bonus energia verde, giorni green",
+                        cost: 1.0,
+                        impacts: {
+                            co2Reduction: 6,
+                            profitGrowth: -1,
+                            staffSatisfaction: 20,
+                            esgRating: 10
+                        }
+                    }
+                ]
+            },
+            {
+                title: "🌟 Innovation Lab",
+                description: "È il momento di investire in R&D sostenibile. I competitor stanno lanciando prodotti green innovativi. Come posizioni la tua azienda per il futuro?",
+                choices: [
+                    {
+                        icon: "🔬",
+                        title: "Green Tech Lab",
+                        description: "Centro R&D dedicato a tecnologie sostenibili e AI green",
+                        cost: 2.0,
+                        impacts: {
+                            co2Reduction: 5,
+                            profitGrowth: 15,
+                            staffSatisfaction: 10,
+                            esgRating: 15
+                        }
+                    },
+                    {
+                        icon: "🚀",
+                        title: "Startup Incubator",
+                        description: "Incubatore per startup green e partnership con università",
+                        cost: 1.5,
+                        impacts: {
+                            co2Reduction: 3,
+                            profitGrowth: 18,
+                            staffSatisfaction: 12,
+                            esgRating: 18
+                        }
+                    },
+                    {
+                        icon: "🌐",
+                        title: "Open Innovation",
+                        description: "Piattaforma open source per soluzioni sostenibili condivise",
+                        cost: 0.8,
+                        impacts: {
+                            co2Reduction: 8,
+                            profitGrowth: 8,
+                            staffSatisfaction: 8,
+                            esgRating: 22
+                        }
+                    }
+                ]
+            }
+        ];
+
+        function startGame() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            loadScenario();
+        }
+
+        function loadScenario() {
+            const scenario = scenarios[gameState.currentScenario];
+            document.getElementById('scenario-title').textContent = scenario.title;
+            document.getElementById('scenario-description').textContent = scenario.description;
+            document.getElementById('scenario-counter').textContent = `Scenario ${gameState.currentScenario + 1}/${scenarios.length}`;
+            
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.innerHTML = '';
+            
+            scenario.choices.forEach((choice, index) => {
+                const choiceElement = document.createElement('div');
+                choiceElement.className = 'choice';
+                choiceElement.onclick = () => makeChoice(index);
+                
+                const impactElements = [];
+                if (choice.cost > 0) impactElements.push(`<span class="impact negative">-€${choice.cost}M</span>`);
+                if (choice.impacts.co2Reduction > 0) impactElements.push(`<span class="impact positive">-${choice.impacts.co2Reduction}% CO₂</span>`);
+                if (choice.impacts.co2Reduction < 0) impactElements.push(`<span class="impact negative">+${Math.abs(choice.impacts.co2Reduction)}% CO₂</span>`);
+                if (choice.impacts.profitGrowth > 0) impactElements.push(`<span class="impact positive">+${choice.impacts.profitGrowth}% Profitti</span>`);
+                if (choice.impacts.profitGrowth < 0) impactElements.push(`<span class="impact negative">${choice.impacts.profitGrowth}% Profitti</span>`);
+                if (choice.impacts.staffSatisfaction > 0) impactElements.push(`<span class="impact positive">+${choice.impacts.staffSatisfaction}% Staff</span>`);
+                if (choice.impacts.staffSatisfaction < 0) impactElements.push(`<span class="impact negative">${choice.impacts.staffSatisfaction}% Staff</span>`);
+                if (choice.impacts.esgRating > 0) impactElements.push(`<span class="impact positive">+${choice.impacts.esgRating} ESG</span>`);
+                if (choice.impacts.esgRating < 0) impactElements.push(`<span class="impact negative">${choice.impacts.esgRating} ESG</span>`);
+                
+                choiceElement.innerHTML = `
+                    <div class="choice-header">
+                        <span class="choice-icon">${choice.icon}</span>
+                        <span class="choice-title">${choice.title}</span>
+                    </div>
+                    <div class="choice-description">${choice.description}</div>
+                    <div class="choice-impacts">${impactElements.join('')}</div>
+                `;
+                
+                choicesContainer.appendChild(choiceElement);
+            });
+        }
+
+        function makeChoice(choiceIndex) {
+            const scenario = scenarios[gameState.currentScenario];
+            const choice = scenario.choices[choiceIndex];
+            
+            // Apply impacts
+            gameState.budget -= choice.cost;
+            gameState.co2Reduction += choice.impacts.co2Reduction;
+            gameState.profitGrowth += choice.impacts.profitGrowth;
+            gameState.staffSatisfaction += choice.impacts.staffSatisfaction;
+            gameState.esgRating += choice.impacts.esgRating;
+            
+            // Store decision
+            gameState.decisions.push({
+                scenario: gameState.currentScenario,
+                choice: choiceIndex,
+                title: choice.title
+            });
+            
+            // Update dashboard
+            updateDashboard();
+            
+            // Move to next scenario or end game
+            gameState.currentScenario++;
+            if (gameState.currentScenario < scenarios.length) {
+                setTimeout(() => {
+                    loadScenario();
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    endGame();
+                }, 1000);
+            }
+        }
+
+        function updateDashboard() {
+            document.getElementById('budget').textContent = `€${gameState.budget.toFixed(1)}M`;
+            document.getElementById('co2-reduction').textContent = `${gameState.co2Reduction}%`;
+            document.getElementById('profit-growth').textContent = `${gameState.profitGrowth > 0 ? '+' : ''}${gameState.profitGrowth}%`;
+            document.getElementById('staff-satisfaction').textContent = `${Math.max(0, gameState.staffSatisfaction)}%`;
+            document.getElementById('esg-rating').textContent = `${Math.max(0, gameState.esgRating)}/100`;
+            
+            // Update colors based on performance
+            updateMetricColor('budget', gameState.budget, 5.0, 2.0);
+            updateMetricColor('co2-reduction', gameState.co2Reduction, 30, 50);
+            updateMetricColor('profit-growth', gameState.profitGrowth, 10, 20);
+            updateMetricColor('staff-satisfaction', gameState.staffSatisfaction, 80, 85);
+            updateMetricColor('esg-rating', gameState.esgRating, 60, 80);
+            
+            // Update scenario progress
+            const progress = ((gameState.currentScenario + 1) / scenarios.length) * 100;
+            document.getElementById('scenario-progress').style.width = `${progress}%`;
+        }
+
+        function updateMetricColor(id, value, yellowThreshold, greenThreshold) {
+            const element = document.getElementById(id);
+            if (id === 'budget') {
+                if (value >= greenThreshold) element.style.color = '#10b981';
+                else if (value >= yellowThreshold) element.style.color = '#f59e0b';
+                else element.style.color = '#ef4444';
+            } else {
+                if (value >= greenThreshold) element.style.color = '#10b981';
+                else if (value >= yellowThreshold) element.style.color = '#f59e0b';
+                else element.style.color = '#ef4444';
+            }
+        }
+
+        function endGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            // Calculate final score
+            let score = 0;
+            let achievements = [];
+            
+            // CO2 reduction (25% of score)
+            if (gameState.co2Reduction >= 50) {
+                score += 25;
+                achievements.push('🌍 Carbon Champion');
+            } else if (gameState.co2Reduction >= 30) {
+                score += 20;
+                achievements.push('🌱 Green Pioneer');
+            } else if (gameState.co2Reduction >= 15) {
+                score += 15;
+            }
+            
+            // Profit growth (25% of score)
+            if (gameState.profitGrowth >= 20) {
+                score += 25;
+                achievements.push('💰 Profit Master');
+            } else if (gameState.profitGrowth >= 10) {
+                score += 20;
+                achievements.push('📈 Growth Leader');
+            } else if (gameState.profitGrowth >= 5) {
+                score += 15;
+            }
+            
+            // Staff satisfaction (25% of score)
+            if (gameState.staffSatisfaction >= 85) {
+                score += 25;
+                achievements.push('😊 People Leader');
+            } else if (gameState.staffSatisfaction >= 80) {
+                score += 20;
+                achievements.push('👥 Team Builder');
+            } else if (gameState.staffSatisfaction >= 75) {
+                score += 15;
+            }
+            
+            // ESG rating (25% of score)
+            if (gameState.esgRating >= 80) {
+                score += 25;
+                achievements.push('⭐ ESG Excellence');
+            } else if (gameState.esgRating >= 65) {
+                score += 20;
+                achievements.push('🏆 Sustainability Leader');
+            } else if (gameState.esgRating >= 50) {
+                score += 15;
+            }
+            
+            // Budget bonus/penalty
+            if (gameState.budget >= 2) {
+                score += 5;
+                achievements.push('💎 Efficient Spender');
+            } else if (gameState.budget < 0) {
+                score -= 10;
+            }
+            
+            const finalScore = Math.max(0, Math.min(100, score)) / 10;
+            
+            // Determine CEO level
+            let ceoLevel, levelColor;
+            if (finalScore >= 9) {
+                ceoLevel = "🤩 Visionary CEO";
+                levelColor = "#10b981";
+            } else if (finalScore >= 8) {
+                ceoLevel = "😎 Green Leader";
+                levelColor = "#059669";
+            } else if (finalScore >= 7) {
+                ceoLevel = "😊 Sustainability Pro";
+                levelColor = "#0d9488";
+            } else if (finalScore >= 6) {
+                ceoLevel = "😅 Learning CEO";
+                levelColor = "#f59e0b";
+            } else {
+                ceoLevel = "😤 Rookie CEO";
+                levelColor = "#ef4444";
+            }
+            
+            // Update results screen
+            document.getElementById('final-score').textContent = `${finalScore.toFixed(1)}/10`;
+            document.getElementById('final-score').style.color = levelColor;
+            document.getElementById('ceo-level').textContent = ceoLevel;
+            document.getElementById('ceo-level').style.color = levelColor;
+            
+            // Update final metrics
+            document.getElementById('final-co2').textContent = `${gameState.co2Reduction}%`;
+            document.getElementById('final-profit').textContent = `${gameState.profitGrowth > 0 ? '+' : ''}${gameState.profitGrowth}%`;
+            document.getElementById('final-staff').textContent = `${Math.max(0, gameState.staffSatisfaction)}%`;
+            document.getElementById('final-esg').textContent = `${Math.max(0, gameState.esgRating)}/100`;
+            
+            // Add achievements display if any
+            if (achievements.length > 0) {
+                const achievementsDiv = document.createElement('div');
+                achievementsDiv.innerHTML = `
+                    <div style="margin: 20px 0; padding: 20px; background: #f8fafc; border-radius: 10px;">
+                        <h3 style="color: #1e293b; margin-bottom: 15px;">🏆 Achievement Sbloccati:</h3>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                            ${achievements.map(achievement => 
+                                `<span style="background: #dbeafe; color: #1e40af; padding: 8px 15px; border-radius: 20px; font-weight: 600;">${achievement}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+                document.getElementById('ceo-level').after(achievementsDiv);
+            }
+        }
+
+        function restartGame() {
+            // Reset game state
+            gameState = {
+                budget: 10.0,
+                co2Reduction: 0,
+                profitGrowth: 0,
+                staffSatisfaction: 75,
+                esgRating: 40,
+                currentScenario: 0,
+                decisions: []
+            };
+            
+            // Reset screens
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            
+            // Remove any added achievements
+            const achievements = document.querySelector('.results-screen div[style*="margin: 20px 0"]');
+            if (achievements) achievements.remove();
+        }
+
+        // Initialize dashboard on page load
+        window.onload = function() {
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>
